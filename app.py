@@ -83,12 +83,14 @@ def get_treatment_details(disease_name, confidence):
     }
 
     headers = {
+        "X-DataStax-Current-Org":ORG_ID,
         "Authorization": AUTH_TOKEN,
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        "Accept":"application/json"
     }
 
     try:
-        response = requests.post(API_URL, json=payload, headers=headers)
+        response = requests.request("POST", API_URL, json=payload, headers=headers)
         response.raise_for_status()
         result = response.json()
         
