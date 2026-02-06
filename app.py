@@ -16,7 +16,6 @@ AUTH_TOKEN = os.getenv("LANGFLOW_TOKEN")
 ORG_ID = os.getenv("LANGFLOW_ORGID")
 
 
-
 # Load Model Once (More efficient than loading it per request)
 # Ensure best.pt is in the same folder as app.py
 try:
