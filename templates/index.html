@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Green Eye - Cotton Diagnostic</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f4f4f9; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+        
+        header { background-color: #2E7D32; color: white; width: 100%; padding: 20px 0; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1 { margin: 0; font-size: 24px; }
+        
+        .container { background: white; width: 90%; max-width: 600px; margin-top: 30px; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); text-align: center; }
+        
+        .upload-area { border: 2px dashed #2E7D32; border-radius: 10px; padding: 40px; margin-bottom: 20px; cursor: pointer; transition: background 0.3s; }
+        .upload-area:hover { background-color: #e8f5e9; }
+        
+        input[type="file"] { display: none; }
+        
+        .btn { background-color: #2E7D32; color: white; padding: 12px 25px; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; transition: background 0.3s; }
+        .btn:hover { background-color: #1b5e20; }
+        .btn:disabled { background-color: #ccc; cursor: not-allowed; }
+
+        #result-area { margin-top: 30px; text-align: left; display: none; }
+        .diagnosis-card { background: #f9f9f9; padding: 20px; border-left: 5px solid #2E7D32; border-radius: 4px; }
+        .label { font-weight: bold; color: #555; }
+        .value { font-size: 18px; color: #333; margin-bottom: 10px; display: block; }
+        .markdown-body { line-height: 1.6; color: #444; white-space: pre-wrap; }
+        
+        .loader { border: 4px solid #f3f3f3; border-top: 4px solid #2E7D32; border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; margin: 20px auto; display: none; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Green Eye Diagnostic Tool</h1>
+    </header>
+
+    <div class="container">
+        <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+            <p id="fileName">Click to select an image of a Cotton Plant</p>
+            <input type="file" id="fileInput" accept="image/*" onchange="updateFileName()">
+        </div>
+
+        <button class="btn" onclick="analyzePlant()" id="analyzeBtn">Analyze Image</button>
+        <div class="loader" id="loader"></div>
+
+        <div id="result-area">
+            <h3>Diagnostic Results</h3>
+            <div class="diagnosis-card">
+                <span class="label">Prediction:</span>
+                <span class="value" id="predValue">--</span>
+                
+                <span class="label">Confidence:</span>
+                <span class="value" id="confValue">--%</span>
+                
+                <hr style="border: 0; border-top: 1px solid #ddd; margin: 15px 0;">
+                
+                <span class="label">Treatment Plan:</span>
+                <div class="markdown-body" id="treatmentValue"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateFileName() {
+            const input = document.getElementById('fileInput');
+            const label = document.getElementById('fileName');
+            if (input.files && input.files[0]) {
+                label.innerText = "Selected: " + input.files[0].name;
+            }
+        }
+
+        async function analyzePlant() {
+            const input = document.getElementById('fileInput');
+            if (!input.files || !input.files[0]) {
+                alert("Please select an image first.");
+                return;
+            }
+
+            // UI Updates
+            document.getElementById('analyzeBtn').disabled = true;
+            document.getElementById('loader').style.display = 'block';
+            document.getElementById('result-area').style.display = 'none';
+
+            const formData = new FormData();
+            formData.append('file', input.files[0]);
+
+            try {
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    document.getElementById('predValue').innerText = data.diagnosis;
+                    document.getElementById('confValue').innerText = data.confidence + "%";
+                    document.getElementById('treatmentValue').innerText = data.treatment;
+                    document.getElementById('result-area').style.display = 'block';
+                } else {
+                    alert("Error: " + data.error);
+                }
+            } catch (error) {
+                alert("Network error occurred.");
+            } finally {
+                document.getElementById('analyzeBtn').disabled = false;
+                document.getElementById('loader').style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
